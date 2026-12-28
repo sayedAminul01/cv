@@ -1,20 +1,3 @@
-/**
- * ============================================================
- * SAYED AMINUL — Portfolio JS (Dark-only, WhatsApp form)
- * ============================================================
- * Modules:
- *  1. Nav — scroll elevation, mobile menu, active link spy
- *  2. Typing animation — hero typist
- *  3. Hero canvas — particle network
- *  4. Scroll animations — IntersectionObserver
- *  5. Counters — animated stat numbers
- *  6. Skill bars — animated on scroll
- *  7. Contact form — validation + WhatsApp redirect
- *  8. Back-to-top
- *  9. Footer year
- * ============================================================
- */
-
 'use strict';
 
 /* ── tiny helpers ─────────────────────────────────────────── */
@@ -22,13 +5,10 @@ const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 const ready = fn => document.readyState !== 'loading' ? fn() : document.addEventListener('DOMContentLoaded', fn);
 
-/* ============================================================
-   1. NAVIGATION
-============================================================ */
 const Nav = (() => {
   const wrap  = $('#navWrap');
   const ham   = $('#hamburger');
-  const mob   = $('#mobileNav');
+  const mob   = $('#menu');
   let sections = [];
 
   const onScroll = () => {
@@ -44,15 +24,12 @@ const Nav = (() => {
   };
 
   const toggleMob = () => {
-    const open = ham.getAttribute('aria-expanded') === 'true';
-    ham.setAttribute('aria-expanded', String(!open));
-    mob.setAttribute('aria-hidden', String(open));
-    mob.classList.toggle('open', !open);
+    const open = mob.classList.toggle('open');
+    ham.setAttribute('aria-expanded', String(open));
   };
 
   const closeMob = () => {
     ham?.setAttribute('aria-expanded', 'false');
-    mob?.setAttribute('aria-hidden', 'true');
     mob?.classList.remove('open');
   };
 
@@ -63,7 +40,7 @@ const Nav = (() => {
       if (!raf) { requestAnimationFrame(() => { onScroll(); raf = false; }); raf = true; }
     }, { passive: true });
     ham?.addEventListener('click', toggleMob);
-    $$('.mob-link').forEach(l => l.addEventListener('click', closeMob));
+    $$('.nav-link').forEach(l => l.addEventListener('click', closeMob));
     document.addEventListener('click', e => {
       if (mob?.classList.contains('open') && !mob.contains(e.target) && !ham?.contains(e.target)) closeMob();
     });
@@ -74,174 +51,24 @@ const Nav = (() => {
   return { init };
 })();
 
-/* ============================================================
-   2. TYPING ANIMATION
-============================================================ */
 const Typist = (() => {
-  const words = [
-    'IT support & troubleshooting',
-    'WordPress website management',
-    'Cloudflare & DNS configuration',
-    'Linux server administration',
-    'web hosting & cPanel setup',
-    'technical training & education',
-    'domain management',
-    'AI-powered productivity tools',
-  ];
+  const words = ['business websites', 'web applications', 'Android & iOS apps', 'APIs and backends', 'fast, secure hosting'];
   let wi = 0, ci = 0, del = false;
-  const T = 65, D = 32, PE = 2000, PS = 380;
-
-  const tick = (el) => {
+  const tick = el => {
     const w = words[wi];
     el.textContent = del ? w.slice(0, --ci) : w.slice(0, ++ci);
-    let t = del ? D : T;
-    if (!del && ci === w.length) { del = true; t = PE; }
-    else if (del && ci === 0)   { del = false; wi = (wi + 1) % words.length; t = PS; }
+    let t = del ? 32 : 65;
+    if (!del && ci === w.length) { del = true; t = 2000; }
+    else if (del && ci === 0) { del = false; wi = (wi + 1) % words.length; t = 380; }
     setTimeout(() => tick(el), t);
   };
-
   const init = () => {
     const el = $('#typist');
-    if (el) setTimeout(() => tick(el), 900);
+    if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) tick(el);
   };
   return { init };
 })();
 
-/* ============================================================
-   3. HERO CANVAS
-============================================================ */
-const HeroCanvas = (() => {
-  const N = 55, MAX = 135, SPD = 0.28;
-  let cv, ctx, pts = [], W, H, raf;
-
-  class P {
-    constructor() { this.reset(true); }
-    reset(rand) {
-      this.x  = rand ? Math.random() * W : (Math.random() > .5 ? 0 : W);
-      this.y  = rand ? Math.random() * H : Math.random() * H;
-      this.vx = (Math.random() - .5) * SPD;
-      this.vy = (Math.random() - .5) * SPD;
-    }
-    move() {
-      this.x += this.vx; this.y += this.vy;
-      if (this.x < 0 || this.x > W) this.vx *= -1;
-      if (this.y < 0 || this.y > H) this.vy *= -1;
-    }
-    draw() {
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, 1.6, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(59,130,246,.55)';
-      ctx.fill();
-    }
-  }
-
-  const resize = () => {
-    W = cv.width  = cv.offsetWidth;
-    H = cv.height = cv.offsetHeight;
-  };
-
-  const frame = () => {
-    ctx.clearRect(0, 0, W, H);
-    pts.forEach(p => { p.move(); p.draw(); });
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
-        const d  = Math.sqrt(dx*dx + dy*dy);
-        if (d < MAX) {
-          ctx.beginPath();
-          ctx.moveTo(pts[i].x, pts[i].y);
-          ctx.lineTo(pts[j].x, pts[j].y);
-          ctx.strokeStyle = `rgba(59,130,246,${(1 - d / MAX) * .18})`;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-      }
-    }
-    raf = requestAnimationFrame(frame);
-  };
-
-  const init = () => {
-    cv = $('#heroCanvas');
-    if (!cv) return;
-    ctx = cv.getContext('2d');
-    resize();
-    for (let i = 0; i < N; i++) pts.push(new P());
-    frame();
-    new ResizeObserver(resize).observe(cv.parentElement);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) cancelAnimationFrame(raf); else frame();
-    });
-  };
-  return { init };
-})();
-
-/* ============================================================
-   4. SCROLL ANIMATIONS
-============================================================ */
-const Anims = (() => {
-  const init = () => {
-    if (!('IntersectionObserver' in window)) {
-      $$('[data-a]').forEach(el => el.classList.add('on'));
-      return;
-    }
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); obs.unobserve(e.target); } });
-    }, { threshold: 0.1, rootMargin: '0px 0px -35px 0px' });
-    $$('[data-a]').forEach(el => obs.observe(el));
-  };
-  return { init };
-})();
-
-/* ============================================================
-   5. COUNTERS
-============================================================ */
-const Counters = (() => {
-  const DUR = 1700;
-  const run = el => {
-    const target = parseInt(el.dataset.count, 10);
-    const t0 = performance.now();
-    const step = ts => {
-      const p = Math.min((ts - t0) / DUR, 1);
-      el.textContent = Math.floor((1 - Math.pow(1 - p, 3)) * target);
-      if (p < 1) requestAnimationFrame(step); else el.textContent = target;
-    };
-    requestAnimationFrame(step);
-  };
-  const init = () => {
-    if (!('IntersectionObserver' in window)) { $$('[data-count]').forEach(el => el.textContent = el.dataset.count); return; }
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(e => { if (e.isIntersecting) { run(e.target); obs.unobserve(e.target); } });
-    }, { threshold: 0.5 });
-    $$('[data-count]').forEach(el => obs.observe(el));
-  };
-  return { init };
-})();
-
-/* ============================================================
-   6. SKILL BARS
-============================================================ */
-const Bars = (() => {
-  const init = () => {
-    const fills = $$('.bar-fill');
-    if (!fills.length) return;
-    if (!('IntersectionObserver' in window)) { fills.forEach(f => f.style.width = f.dataset.w + '%'); return; }
-    const obs = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          setTimeout(() => { e.target.style.width = e.target.dataset.w + '%'; }, 120);
-          obs.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.3 });
-    fills.forEach(f => obs.observe(f));
-  };
-  return { init };
-})();
-
-/* ============================================================
-   7. CONTACT FORM → WHATSAPP
-   Builds a pre-filled WhatsApp message and opens wa.me link
-============================================================ */
 const ContactForm = (() => {
   const WA_NUMBER = '919365489154'; // country code + number, no +
 
@@ -342,17 +169,9 @@ const FooterYear = (() => {
   return { init };
 })();
 
-/* ============================================================
-   BOOT
-============================================================ */
 ready(() => {
   Nav.init();
   Typist.init();
-  setTimeout(() => HeroCanvas.init(), 80);
-
-  const idle = fn => 'requestIdleCallback' in window ? requestIdleCallback(fn) : setTimeout(fn, 150);
-  idle(() => { Anims.init(); Counters.init(); Bars.init(); });
-
   ContactForm.init();
   BTT.init();
   FooterYear.init();
