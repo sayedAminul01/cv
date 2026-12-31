@@ -52,7 +52,7 @@ const Nav = (() => {
 })();
 
 const Typist = (() => {
-  const words = ['business websites', 'web applications', 'Android & iOS apps', 'APIs and backends', 'fast, secure hosting'];
+  const words = ['business websites', 'WordPress sites', 'Google & SEO setups', 'computer courses', 'web apps and tools'];
   let wi = 0, ci = 0, del = false;
   const tick = el => {
     const w = words[wi];

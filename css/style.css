@@ -101,13 +101,14 @@ h3{font-size:16px;margin-bottom:8px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .print-only{display:none}
+.cvs{margin-top:14px;font-size:14px;color:var(--dim)}.cvs a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 @media print{
   .print-only{display:block}
   .chips li,.tag{background:#fff;border-color:#9ab8a8;color:#111}
   #contact,.status,.tl-dot{display:none!important}
   :root{--bg:#fff;--panel:#fff;--line:#cfd8d2;--green:#0a7a45;--soft:#0a5c36;--text:#111;--dim:#333}
   body{background:#fff;font-size:12px}
-  .nav-wrap,.term-bar,.cmd,.typing,.caret,.row,.btt,.contact-form,#testimonials,#why-hire-me,#services,.foot{display:none!important}
+  .nav-wrap,.term-bar,.cmd,.typing,.caret,.row,.cvs,.btt,.contact-form,#testimonials,#why-hire-me,#services,.foot{display:none!important}
   .hero,.sec{padding:8px 0}
   .term,.card,.tl-card,.stats li{box-shadow:none;padding:8px}
   .term-body{padding:4px 8px}
